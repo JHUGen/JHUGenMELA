@@ -62,7 +62,7 @@ Mela::Mela(
   auxiliaryProb(0.),
   melaCand(0)
 {
-  this->printLogo();
+  if (myVerbosity_ >= TVar::SILENT) this->printLogo();
   if (myVerbosity_>=TVar::DEBUG) MELAout << "Start Mela constructor" << endl;
   build(mh_);
   if (myVerbosity_>=TVar::DEBUG) MELAout << "End Mela constructor" << endl;
@@ -320,8 +320,9 @@ void Mela::setProcess(TVar::Process myModel, TVar::MatrixElement myME, TVar::Pro
   }
   myModel_ = myModel;
   if (myME_==TVar::MADGRAPH && 
-    myProduction_ != TVar::ZZGG && 
-    myProduction_ != TVar::ZZQQB
+    // myProduction_ != TVar::ZZGG && 
+    // myProduction_ != TVar::ZZQQB &&
+    myProduction_ != TVar::JJEW
   ){
     MELAout << "Production mode " << myProduction_ << " is not currently supported by MADMELA!" << endl;
   }
@@ -395,6 +396,7 @@ void Mela::setSpinZeroCouplings(){
     selfHvvPLcoupl,
     selfHvvfPerpcoupl,
     differentiate_HWW_HZZ,
+    ZZH_prod_MCFM,
     calc_fL,
     sethMassWidth
   );
@@ -447,6 +449,7 @@ void Mela::reset_SelfDCouplings(){
 
   //****Spin-0****//
   differentiate_HWW_HZZ=false;
+  ZZH_prod_MCFM=true;
   // Loop over the number of supported resonances
   for (int jh=0; jh<(int)nSupportedHiggses; jh++){
     for (int im=0; im<2; im++){
@@ -537,6 +540,7 @@ void Mela::reset_SelfDCouplings(){
   for (int im=0; im<2; im++){
     for (int ic=0; ic<SIZE_ATQGC; ic++) selfDaTQGCcoupl[ic][im] = 0;
   }
+  selfDaTQGCcoupl[gAlpha_SMEW][0] = 1; //set alpha_SMEW to be 1!
 
   // AZff couplings
   for (int im=0; im<2; im++){
@@ -547,21 +551,21 @@ void Mela::reset_SelfDCouplings(){
 }
 void Mela::resetMass(double inmass, int ipart){ ZZME->reset_Mass(inmass, ipart); }
 void Mela::resetWidth(double inwidth, int ipart){ ZZME->reset_Width(inwidth, ipart); }
-void Mela::resetYukawaMass(double inmass, int ipart){
-  const int ipartabs = abs(ipart);
-  if (ipartabs==6){ madMela::params_r_.mdl_ymt=inmass; }
-  else if (ipartabs==5){ madMela::params_r_.mdl_ymb=inmass; }
-  else if (ipartabs==4){ madMela::params_r_.mdl_ymc=inmass; }
-  else if (ipartabs==3){ madMela::params_r_.mdl_yms=inmass; }
-  else if (ipartabs==2){ madMela::params_r_.mdl_ymup=inmass; }
-  else if (ipartabs==1){ madMela::params_r_.mdl_ymdo=inmass; }
-  else if (ipartabs==11){ madMela::params_r_.mdl_yme=inmass; }
-  else if (ipartabs==13){ madMela::params_r_.mdl_ymm=inmass; }
-  else if (ipartabs==15){ madMela::params_r_.mdl_ymtau=inmass; }
-  else{
-    MELAerr << "Particle with id " << ipart << " does not have supported Yukawa Couplings!" << endl;
-  }
-}
+// void Mela::resetYukawaMass(double inmass, int ipart){
+//   const int ipartabs = abs(ipart);
+//   if (ipartabs==6){ madMela::params_r_.mdl_yt=inmass; }
+//   else if (ipartabs==5){ madMela::params_r_.mdl_yb=inmass; }
+//   // else if (ipartabs==4){ madMela::params_r_.mdl_ymc=inmass; }
+//   // else if (ipartabs==3){ madMela::params_r_.mdl_yms=inmass; }
+//   // else if (ipartabs==2){ madMela::params_r_.mdl_ymup=inmass; }
+//   // else if (ipartabs==1){ madMela::params_r_.mdl_ymdo=inmass; }
+//   // else if (ipartabs==11){ madMela::params_r_.mdl_yme=inmass; }
+//   // else if (ipartabs==13){ madMela::params_r_.mdl_ymm=inmass; }
+//   // else if (ipartabs==15){ madMela::params_r_.mdl_ymtau=inmass; }
+//   // else{
+//   //   MELAerr << "Particle with id " << ipart << " does not have supported Yukawa Couplings!" << endl;
+//   // }
+// }
 void Mela::resetQuarkMasses(){ ZZME->reset_QuarkMasses(); }
 void Mela::resetMCFM_EWKParameters(double ext_Gf, double ext_aemmz, double ext_mW, double ext_mZ, double ext_xW, int ext_ewscheme){
   ZZME->reset_MCFM_EWKParameters(ext_Gf, ext_aemmz, ext_mW, ext_mZ, ext_xW, ext_ewscheme);
@@ -571,13 +575,13 @@ double Mela::getPrimaryMass(int ipart){ return ZZME->get_PrimaryMass(ipart); }
 double Mela::getPrimaryWidth(int ipart){ return ZZME->get_PrimaryWidth(ipart); }
 double Mela::getHiggsWidthAtPoleMass(double mass){ return ZZME->get_HiggsWidthAtPoleMass(mass); }
 
-void Mela::SetMadgraphCKMElements(double ckmlambda, double ckma, double ckmrho, double ckmeta, bool force_refresh){
-  TUtil::SetMadgraphCKMElements(ckmlambda, ckma, ckmrho, ckmeta);
+// void Mela::SetMadgraphCKMElements(double ckmlambda, double ckma, double ckmrho, double ckmeta, bool force_refresh){
+  // TUtil::SetMadgraphCKMElements(ckmlambda, ckma, ckmrho, ckmeta);
   // if(force_refresh){ madMela::ggFSIG_update_all_coup_(); }
-}
-std::complex<double> Mela::GetMadgraphCKMElement(int iquark, int jquark){
-  return TUtil::GetMadgraphCKMElement(iquark, jquark);
-}
+// }
+// std::complex<double> Mela::GetMadgraphCKMElement(int iquark, int jquark){
+  // return TUtil::GetMadgraphCKMElement(iquark, jquark);
+// }
 
 void Mela::setRemoveLeptonMasses(bool MasslessLeptonSwitch){ TUtil::applyLeptonMassCorrection(MasslessLeptonSwitch); }
 void Mela::setRemoveJetMasses(bool MasslessLeptonSwitch){ TUtil::applyJetMassCorrection(MasslessLeptonSwitch); }
@@ -1287,6 +1291,27 @@ void Mela::computeP(
 
       Y_rrv->setConstant(false);
     }
+    else if (
+      (myME_ == TVar::MCFM) 
+      && 
+      (
+        myProduction_==TVar::Had_WH || myProduction_==TVar::Had_ZH
+        || myProduction_==TVar::Had_WH_S || myProduction_==TVar::Had_ZH_S
+        || myProduction_==TVar::Had_WH_TU || myProduction_==TVar::Had_ZH_TU
+        || myProduction_==TVar::Lep_ZH || myProduction_==TVar::Lep_WH
+        || myProduction_==TVar::Lep_ZH_S || myProduction_==TVar::Lep_WH_S
+        || myProduction_==TVar::Lep_ZH_TU || myProduction_==TVar::Lep_WH_TU
+        || myProduction_==TVar::JJVBF || myProduction_==TVar::JJEW || myProduction_==TVar::JJEWQCD || myProduction_==TVar::JJQCD
+        || myProduction_==TVar::JJVBF_S || myProduction_==TVar::JJEW_S || myProduction_==TVar::JJEWQCD_S || myProduction_==TVar::JJQCD_S
+        || myProduction_==TVar::JJVBF_TU || myProduction_==TVar::JJEW_TU || myProduction_==TVar::JJEWQCD_TU || myProduction_==TVar::JJQCD_TU
+      )
+    ){
+      ZZME->set_MCFMProdDec(-1,1);
+      setSpinZeroCouplings();
+      setATQGCCouplings();
+      ZZME->computeProdXS_VVHVV(prob);
+      if (useConstant) computeConstant(prob);
+    }
     else if (myME_ == TVar::JHUGen || myME_ == TVar::MCFM || myME_ == TVar::MADGRAPH){
       setAZffCouplings();
       if (!(myME_ == TVar::MCFM  && myProduction_ == TVar::ZZINDEPENDENT &&  (myModel_ == TVar::bkgZZ || myModel_ == TVar::bkgWW || myModel_ == TVar::bkgZGamma || myModel_ == TVar::bkgGammaGamma))){
@@ -1551,6 +1576,7 @@ void Mela::computeProdDecP(
   if (!melaCand) hasFailed=true;
   if (hasFailed) prob=0;
   else{
+    ZZME->set_MCFMProdDec(1,1);
     setSpinZeroCouplings();
     setATQGCCouplings();
     ZZME->computeProdXS_VVHVV(prob);
@@ -1591,6 +1617,36 @@ void Mela::computeProdP(
   if (myVerbosity_>=TVar::DEBUG) MELAout << "Mela: Begin computeProdP" << endl;
   if (myProduction_ == TVar::ttH || myProduction_ == TVar::bbH) computeProdP_ttH(prob, 2, 0, useConstant);
   else if (myProduction_ == TVar::Lep_ZH || myProduction_ == TVar::Lep_WH || myProduction_ == TVar::Had_ZH || myProduction_ == TVar::Had_WH || myProduction_ == TVar::GammaH) computeProdP_VH(prob, false, useConstant);
+  else if (myME_ == TVar::MCFM){
+    bool hasFailed = false;
+    if (
+      !(
+      myProduction_==TVar::Had_WH || myProduction_==TVar::Had_ZH
+      || myProduction_==TVar::Had_WH_S || myProduction_==TVar::Had_ZH_S
+      || myProduction_==TVar::Had_WH_TU || myProduction_==TVar::Had_ZH_TU
+      || myProduction_==TVar::Lep_ZH || myProduction_==TVar::Lep_WH
+      || myProduction_==TVar::Lep_ZH_S || myProduction_==TVar::Lep_WH_S
+      || myProduction_==TVar::Lep_ZH_TU || myProduction_==TVar::Lep_WH_TU
+      || myProduction_==TVar::JJVBF || myProduction_==TVar::JJEW || myProduction_==TVar::JJEWQCD || myProduction_==TVar::JJQCD
+      || myProduction_==TVar::JJVBF_S || myProduction_==TVar::JJEW_S || myProduction_==TVar::JJEWQCD_S || myProduction_==TVar::JJQCD_S
+      || myProduction_==TVar::JJVBF_TU || myProduction_==TVar::JJEW_TU || myProduction_==TVar::JJEWQCD_TU || myProduction_==TVar::JJQCD_TU
+      )
+      ){
+      MELAout << "Mela::computeProdDecP production mode is not supported for production " << myProduction_ << endl;
+      hasFailed = true;
+    }
+    reset_PAux();
+    melaCand = getCurrentCandidate();
+    if (!melaCand) hasFailed=true;
+    if (hasFailed) prob=0;
+    else{
+      ZZME->set_MCFMProdDec(1,-1);
+      setSpinZeroCouplings();
+      setATQGCCouplings();
+      ZZME->computeProdXS_VVHVV(prob);
+      if (useConstant) computeConstant(prob);
+    }
+  }
   else{
     reset_PAux();
 
