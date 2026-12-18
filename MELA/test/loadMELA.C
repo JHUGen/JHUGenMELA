@@ -1,6 +1,6 @@
 {
   TString LIBCOLLIER = "libcollier.so";
-  TString LIBMCFM = "libmcfm_711.so";
+  TString LIBMCFM = "libmcfm_712.so";
   TString LIBJHUGENMELA = "libjhugenmela.so";
   TString LIBMELA = "libJHUGenMELAMELA.so";
 
