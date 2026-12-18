@@ -35,12 +35,13 @@ if [[ $# > 0 ]] && [[ "$1" == *"clean"* ]]; then
 else
 
   if [[ ! -f "${MELA_LIB_PATH}/$libname" ]]; then
-    rm -rf $tmpdir
-    rm -f $tarname
-    wget --no-check-certificate $tarweb
+    # since COLLIER is no longer available, just keep the tarball in the git
+    # rm -rf $tmpdir
+    # rm -f $tarname
+    # wget --no-check-certificate $tarweb
     mkdir $tmpdir
     tar -xvzf $tarname -C $tmpdir
-    rm -f $tarname
+    # rm -f $tarname
     mv $tmpdir"/"$pkgdir"/src/"* ./
     rm -rf $tmpdir
 
