@@ -43,7 +43,7 @@ ROOTINC = $(ROOFITINC)
 
 CC = g++
 CPPINC = -I$(MELADIR)/interface $(ROOTINC)
-CPPLOAD = -L$(MELALIBDIR) -lmcfm_712 -ljhugenmela -lcollier -lMG_SMEFTsim_v2 $(LIBS)
+CPPLOAD = -L$(MELALIBDIR) -lmcfm_712 -ljhugenmela -lcollier -lMG_SMEFTsim_v3 $(LIBS)
 CPPOPTS =  -fPIC -O2 -ftree-vectorize -fipa-pta -felide-constructors -fvisibility-inlines-hidden -fno-math-errno \
 	--param vect-max-version-for-alias-checks=50 -fmessage-length=0 -fdiagnostics-show-option \
 	-Werror=unused-value -g \
