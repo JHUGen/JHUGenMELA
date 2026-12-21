@@ -7,7 +7,6 @@
 #include <cassert>
 #include <complex>
 #include <map>
-#include <optional>
 #include "MELAStreamHelpers.hh"
 #include "MadMela.h"
 #include "TJHUGenUtils.hh"
@@ -1865,16 +1864,17 @@ void TUtil::GetAlphaS(double* alphas_, double* alphasmz_){
   if (alphasmz_!=0) *alphasmz_ = alphasmzVal;
 }
 
-std::optional<TVar::simple_event_record> TUtil::Madgraph_chooser(
+bool TUtil::Madgraph_chooser(
   const TVar::Process& process, const TVar::Production& production,
   const TVar::VerbosityLevel& verbosity,
   const TVar::simple_event_record& mela_event,
-  const int& nPDG
+  const int& nPDG,
+  TVar::simple_event_record& madMela_event
   ){
     std::vector<std::vector<int>> pdg_ordering_matrix = madMela::get_pdg_order(process, production);
     if(nPDG != pdg_ordering_matrix.size()){
       if(verbosity >= TVar::DEBUG) MELAout << "Number of Particles (" << nPDG << ") != " << pdg_ordering_matrix.size() << endl;
-      return std::nullopt;
+      return false;
     }
     std::map<int,int> frequencyMapReference;
     vector<int> motherIds;
@@ -1966,7 +1966,7 @@ std::optional<TVar::simple_event_record> TUtil::Madgraph_chooser(
         MELAout << std::endl;
       }
 
-      TVar::simple_event_record madMela_event = mela_event;
+      madMela_event = mela_event;
       if(madMela_event.pMothers[0].first != final_pdg_order[0]){
         std::swap(madMela_event.pMothers[0], madMela_event.pMothers[1]);
       }
@@ -1977,9 +1977,9 @@ std::optional<TVar::simple_event_record> TUtil::Madgraph_chooser(
         }
       }
 
-      return madMela_event;
+      return true;
     }
-    return std::nullopt;
+    return false;
   }
 
 // chooser.f split into 2 different functions
@@ -5485,14 +5485,14 @@ double TUtil::MadgraphMatEl(
   int pdgs[nPDG];
   double* p = new double[4*nPDG];
 
-  std::optional<TVar::simple_event_record> madMela_event = TUtil::Madgraph_chooser(process, production, verbosity, mela_event, nPDG);
-  if(!madMela_event.has_value()){
+  TVar::simple_event_record madMela_event;
+  if(!TUtil::Madgraph_chooser(process, production, verbosity, mela_event, nPDG, madMela_event)){
     delete[] p;
     return 0;
   }
 
   int i = 0;
-  for (SimpleParticle_t particle : (*madMela_event).pMothers){
+  for (SimpleParticle_t particle : madMela_event.pMothers){
     pdgs[i] = particle.first;
     p[i*4+0] = particle.second.E();
     p[i*4+1] = particle.second.Px();
@@ -5503,7 +5503,7 @@ double TUtil::MadgraphMatEl(
   }
 
   bool previously_swapped = false; //stupid madgraph and their ordered id code
-  for (SimpleParticle_t particle : (*madMela_event).pDaughters){
+  for (SimpleParticle_t particle : madMela_event.pDaughters){
     bool swap_spaces = false;
     if((i == 2 || i == 4) && particle.first > 0){ //negatives go first
       i++;
@@ -5538,7 +5538,7 @@ double TUtil::MadgraphMatEl(
 
   if(nPDG == 8){
     i = 6;
-    for (SimpleParticle_t particle : (*madMela_event).pAssociated){
+    for (SimpleParticle_t particle : madMela_event.pAssociated){
       pdgs[i] = particle.first;
       p[i*4+0] = particle.second.E();
       p[i*4+1] = particle.second.Px();

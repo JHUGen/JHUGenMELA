@@ -9,7 +9,6 @@
 #include <string>
 #include <vector>
 #include <complex>
-#include <optional>
 // MelaIO class
 #include "MelaIO.h"
 // Couplings classes
@@ -217,7 +216,7 @@ namespace TUtil{
   void SetAlphaS(double& Q_ren, double& Q_fac, double multiplier_ren, double multiplier_fac, int mynloop, int mynflav, std::string mypartons); // Q_ren/fac -> Q_ren/fac * multiplier_ren/fac
   void GetAlphaS(double* alphas_, double* alphasmz_); // Get last alpha_s value set
  
-  std::optional<TVar::simple_event_record> Madgraph_chooser(const TVar::Process& process, const TVar::Production& production, const TVar::VerbosityLevel& verbosity, const TVar::simple_event_record& mela_event, const int& nPDG);
+  bool Madgraph_chooser(const TVar::Process& process, const TVar::Production& production, const TVar::VerbosityLevel& verbosity, const TVar::simple_event_record& mela_event, const int& nPDG, TVar::simple_event_record& madMela_event);
   // chooser.f split into 3 different functions
   bool MCFM_chooser(
     const TVar::Process& process, const TVar::Production& production, const TVar::LeptonInterference& leptonInterf,
