@@ -1305,12 +1305,13 @@ void Mela::computeP(
         || myProduction_==TVar::JJVBF_S || myProduction_==TVar::JJEW_S || myProduction_==TVar::JJEWQCD_S || myProduction_==TVar::JJQCD_S
         || myProduction_==TVar::JJVBF_TU || myProduction_==TVar::JJEW_TU || myProduction_==TVar::JJEWQCD_TU || myProduction_==TVar::JJQCD_TU
       )
+      && !(myModel_ == TVar::bkgZJets && myProduction_ == TVar::JJQCD) //This sends BkgZJets BACK to the original function
     ){
       ZZME->set_MCFMProdDec(-1,1);
       setSpinZeroCouplings();
       setATQGCCouplings();
       ZZME->computeProdXS_VVHVV(prob);
-      if (useConstant) computeConstant(prob);
+      ZZME->set_MCFMProdDec(1,1);
     }
     else if (myME_ == TVar::JHUGen || myME_ == TVar::MCFM || myME_ == TVar::MADGRAPH){
       setAZffCouplings();
@@ -1576,7 +1577,6 @@ void Mela::computeProdDecP(
   if (!melaCand) hasFailed=true;
   if (hasFailed) prob=0;
   else{
-    ZZME->set_MCFMProdDec(1,1);
     setSpinZeroCouplings();
     setATQGCCouplings();
     ZZME->computeProdXS_VVHVV(prob);
@@ -1645,6 +1645,7 @@ void Mela::computeProdP(
       setATQGCCouplings();
       ZZME->computeProdXS_VVHVV(prob);
       if (useConstant) computeConstant(prob);
+      ZZME->set_MCFMProdDec(1,1);
     }
   }
   else{
