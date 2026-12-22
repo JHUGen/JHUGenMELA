@@ -8383,6 +8383,7 @@ void TUtil::ComputePDF(const TLorentzVector& p0, const TLorentzVector& p1, doubl
       else if (ip!=0) fac=+1;
       if (ip<0) fac=-fac;
       int jp=ip+fac;
+      if (abs(jp)>nf) continue;
       fx1[jp+5]=fx1x2_jhu[0][ip+6];
       fx2[jp+5]=fx1x2_jhu[1][ip+6];
     }
